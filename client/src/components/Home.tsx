@@ -5,7 +5,16 @@ import videojs from "video.js";
 import "videojs-youtube";
 import "video.js/dist/video-js.css";
 
+function normalizeYouTubeUrl(url: string) {
+  const m = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|v\/|watch\?(?:.*&)?v=))([\w-]{11})/
+  );
+  return m ? `https://www.youtube.com/watch?v=${m[1]}` : url;
+}
+
 function getSourceType(url: string) {
+  url = normalizeYouTubeUrl(url);
+  console.log(url);
   if (url.includes("youtube.com") || url.includes("youtu.be")) {
     return "video/youtube";
   }
@@ -319,7 +328,8 @@ export default function App() {
     window.history.pushState(null, "", `/r/${id}`);
   };
 
-  const addToPlaylist = (url: string) => {
+  const addToPlaylist = (rawUrl: string) => {
+    const url = normalizeYouTubeUrl(rawUrl);
     const newPlaylist = [...playlist, url];
     const newIndex = playlist.length === 0 ? 0 : playlistIndex;
     setPlaylist(newPlaylist);
